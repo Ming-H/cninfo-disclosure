@@ -220,6 +220,8 @@ def query_announcements(
             "date": date_str,
             "adjunct_url": adjunct_url,
             "pdf_url": CNINFO_PDF_BASE + adjunct_url,
+            "secName": ann.get("secName", ""),   # v3.2: 公司名(用于文件命名)
+            "secCode": ann.get("secCode", ""),   # v3.2: 代码(用于目录命名)
         })
 
     return parsed

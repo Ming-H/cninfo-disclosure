@@ -19,6 +19,7 @@ v1 范围：巨潮已上市公司首发招股书（再融资招股书/配股/增
   download_prospectus("宁德时代", "/tmp/")
 """
 
+import os
 from cninfo_client import (
     DEFAULT_TIMEOUT,
     DownloadError,
@@ -143,13 +144,16 @@ def download_prospectus(
 
         # 招股书标题（如"首次公开发行股票并在创业板上市招股说明书"）不含公司名，
         # 文件名直接用用户传入的 stock（名称或代码）
-        stock_name = stock
-        board = detect_board(target["title"])
+        stock_name = target.get("secName") or stock
+        stock_code = target.get("secCode") or ""
+        subdir = safe_filename(f"{stock_name}_{stock_code}") if stock_code else safe_filename(stock_name)
+        save_dir = os.path.join(output_dir, subdir)
+        os.makedirs(save_dir, exist_ok=True)
         filename = safe_filename(f"{stock_name}_招股说明书.pdf")
 
         result = download_pdf(
             pdf_url=target["pdf_url"],
-            output_dir=output_dir,
+            output_dir=save_dir,
             filename=filename,
             timeout=timeout,
         )

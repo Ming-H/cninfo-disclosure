@@ -11,6 +11,7 @@
   download_report("三一重工", 2025, "annual", "/tmp/")
 """
 
+import os
 import re
 
 from cninfo_client import (
@@ -148,15 +149,17 @@ def download_report(
             }
 
         # 生成文件名：标题含公司名则提取；否则回退到 --stock
-        stock_name = extract_company_name(target["title"])
-        if (not stock_name) or stock_name[0].isdigit():
-            if not re.match(r"^\d{6}$", stock):
-                stock_name = stock
+        stock_name = target.get("secName") or extract_company_name(target["title"]) or stock
+        stock_code = target.get("secCode") or ""
+        # v3.2: 自动创建 {名称}_{代码} 子目录, 文件名统一 {名称}_{类型}
+        subdir = safe_filename(f"{stock_name}_{stock_code}") if stock_code else safe_filename(stock_name)
+        save_dir = os.path.join(output_dir, subdir)
+        os.makedirs(save_dir, exist_ok=True)
         filename = safe_filename(f"{stock_name}_{year}{rt['filename_suffix']}.pdf")
 
         result = download_pdf(
             pdf_url=target["pdf_url"],
-            output_dir=output_dir,
+            output_dir=save_dir,
             filename=filename,
             timeout=timeout,
         )
